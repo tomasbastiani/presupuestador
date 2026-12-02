@@ -26,20 +26,23 @@ Instrucciones para el agente que construye y mantiene esta app.
 - Cada línea calculada guarda su `explanation` legible.
 - Formato: `./vendor/bin/pint` en PHP y ESLint en Angular antes de cada commit.
 
-## Comandos útiles (completar al instalar)
+## Comandos útiles
 ```
-# backend
+# backend (Laravel 9, PHP 8.0 de XAMPP)
 cd backend
-php artisan serve
-php artisan queue:work
-php artisan schedule:work
-php artisan test
-php artisan migrate:fresh --seed
+php artisan serve                 # API en http://localhost:8000
+php artisan queue:work            # mails
+php artisan schedule:work         # quotes:expire cada hora
+php artisan test                  # SQLite en memoria, sin red
+php artisan migrate:fresh --seed  # datos de demo
+php artisan catalog:install pisos --company=reformas-del-sur
+./vendor/bin/pint
 
-# frontend
+# frontend (Angular 17, Node 20.11)
 cd frontend
-ng serve
-ng test
+npx ng serve                      # http://localhost:4200 con proxy /api
+npx ng test --watch=false --browsers=ChromeHeadless
+npx ng lint
 ```
 
 ## Definición de terminado (por etapa)
