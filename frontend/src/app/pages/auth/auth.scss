@@ -1,0 +1,9 @@
+.auth-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
+  background: linear-gradient(135deg, #3e2723 0%, #b45309 100%);
+}
+.auth-card { width: 100%; max-width: 400px; padding: 8px; }
+mat-card-header { margin-bottom: 16px; }
+mat-form-field { margin-bottom: 8px; }
+.error { color: #c62828; font-size: 14px; }
+.alt { text-align: center; margin-top: 16px; font-size: 14px; }

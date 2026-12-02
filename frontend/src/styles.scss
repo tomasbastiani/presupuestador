@@ -1,4 +1,66 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$app-primary: mat.define-palette(mat.$brown-palette, 700, 400, 900);
+$app-accent: mat.define-palette(mat.$amber-palette, 700);
+$app-warn: mat.define-palette(mat.$red-palette);
+
+$app-theme: mat.define-light-theme((
+  color: (primary: $app-primary, accent: $app-accent, warn: $app-warn),
+  typography: mat.define-typography-config(),
+  density: -1,
+));
+
+@include mat.all-component-themes($app-theme);
+
+:root {
+  --brand: #b45309;
+  --amber-bg: #fff7e6;
+  --amber-border: #f5b041;
+  --ok: #2e7d32;
+  --muted: #6b6b6b;
+  --danger: #c62828;
+  --surface: #faf8f5;
+}
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background: var(--surface); color: #222; }
+
+.page { padding: 16px 24px 48px; max-width: 1400px; margin: 0 auto; box-sizing: border-box; }
+@media (max-width: 600px) { .page { padding: 12px 12px 48px; } }
+
+.page-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px;
+  h1 { margin: 0; font-size: 22px; font-weight: 500; flex: 1 1 auto; }
+}
+
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.grow { flex: 1 1 auto; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.full { width: 100%; }
+.mt { margin-top: 16px; }
+.mb { margin-bottom: 16px; }
+
+.banner-example {
+  background: #fff3cd; border: 1px solid #f0c36d; color: #6b4c00; padding: 8px 14px; border-radius: 6px;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px;
+}
+.banner-warn { background: #fdecea; border: 1px solid #f5a8a3; color: #7a1c14; padding: 8px 14px; border-radius: 6px; margin-bottom: 12px; display:flex; gap:8px; align-items:center; }
+
+.empty-state { text-align: center; padding: 40px 16px; color: var(--muted);
+  mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: .5; }
+}
+
+.chip { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.status-draft { background: #eceff1; color: #37474f; }
+.status-sent { background: #e3f2fd; color: #0d47a1; }
+.status-accepted { background: #e8f5e9; color: #1b5e20; }
+.status-rejected { background: #fdecea; color: #b71c1c; }
+.status-expired { background: #fff3e0; color: #8d4b00; }
+
+table.mat-mdc-table { width: 100%; }
+.table-wrap { overflow-x: auto; }
+mat-card.mat-mdc-card { margin-bottom: 16px; }
+.mat-mdc-form-field.dense { width: 140px; }

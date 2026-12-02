@@ -1,0 +1,68 @@
+{
+  "_nota": "VALORES DE EJEMPLO. Un profesional del rubro debe revisar fórmulas, rendimientos y precios antes del uso real.",
+  "trade": {
+    "code": "pintura",
+    "name": "Pintura",
+    "sequence": 30,
+    "default_crew_size": 2,
+    "constants": { "alto_default": 2.6, "factor_paredes": 2.5 }
+  },
+  "materials": [
+    { "code": "pintura.latex_interior", "name": "Látex interior", "unit": "L", "pack_size": 20, "pack_label": "lata 20 L", "price": 96000 },
+    { "code": "pintura.latex_cielorraso", "name": "Látex para cielorrasos", "unit": "L", "pack_size": 20, "pack_label": "lata 20 L", "price": 84000 },
+    { "code": "pintura.fijador", "name": "Fijador sellador", "unit": "L", "pack_size": 20, "pack_label": "lata 20 L", "price": 58000 },
+    { "code": "pintura.enduido", "name": "Enduido plástico interior", "unit": "kg", "pack_size": 25, "pack_label": "balde 25 kg", "price": 39000 },
+    { "code": "pintura.lija", "name": "Lija al agua", "unit": "u", "pack_size": 1, "pack_label": "hoja", "price": 950, "price_age_days": 60 },
+    { "code": "pintura.cinta_papel", "name": "Cinta de papel", "unit": "u", "pack_size": 1, "pack_label": "rollo", "price": 2600, "price_age_days": 45 }
+  ],
+  "labor_tasks": [
+    { "code": "pintura.mo_preparacion", "name": "Preparación de superficies", "unit": "m2", "hours_per_unit": 0.15, "price": 3100 },
+    { "code": "pintura.mo_paredes", "name": "Pintura de paredes (por mano)", "unit": "m2", "hours_per_unit": 0.08, "price": 2600 },
+    { "code": "pintura.mo_cielorraso", "name": "Pintura de cielorraso (por mano)", "unit": "m2", "hours_per_unit": 0.11, "price": 3300 }
+  ],
+  "work_items": [
+    {
+      "code": "pintura.latex_interior_paredes",
+      "name": "Pintura látex interior en paredes",
+      "description_template": "Pintura látex interior en paredes, {manos} manos, {area} m²",
+      "measure_unit": "m2",
+      "quantity_formula": "area",
+      "parameters": [
+        { "name": "area", "label": "Superficie de paredes", "type": "number", "unit": "m2", "default": null, "required": true, "min": 0.1, "max": 100000 },
+        { "name": "manos", "label": "Cantidad de manos", "type": "integer", "unit": "u", "default": 2, "required": true, "min": 1, "max": 5 },
+        { "name": "rendimiento", "label": "Rendimiento por mano", "type": "number", "unit": "m2/L", "default": 10, "required": true, "min": 1, "max": 30 },
+        { "name": "enduido", "label": "Enduido completo", "type": "boolean", "default": false },
+        { "name": "fijador", "label": "Fijador sellador", "type": "boolean", "default": true }
+      ],
+      "keywords": ["pintar", "pintura", "latex", "paredes", "pared", "muros"],
+      "rules": [
+        { "kind": "material", "material": "pintura.latex_interior", "formula": "area * manos / rendimiento", "waste_pct": 5, "explanation_template": "{area} m² × {manos} manos ÷ {rendimiento} m²/L" },
+        { "kind": "material", "material": "pintura.fijador", "formula": "area / 12", "waste_pct": 0, "condition": "fijador == true", "explanation_template": "{area} m² ÷ 12 m²/L" },
+        { "kind": "material", "material": "pintura.enduido", "formula": "area * 0.5", "waste_pct": 0, "condition": "enduido == true", "explanation_template": "{area} m² × 0,5 kg/m²" },
+        { "kind": "material", "material": "pintura.lija", "formula": "ceil(area / 15)", "waste_pct": 0, "explanation_template": "1 lija cada 15 m² ({area} m²)" },
+        { "kind": "material", "material": "pintura.cinta_papel", "formula": "ceil(area / 40)", "waste_pct": 0, "explanation_template": "1 rollo cada 40 m² ({area} m²)" },
+        { "kind": "labor", "labor_task": "pintura.mo_preparacion", "formula": "area", "waste_pct": 0, "explanation_template": "{area} m² a preparar" },
+        { "kind": "labor", "labor_task": "pintura.mo_paredes", "formula": "area * manos", "waste_pct": 0, "explanation_template": "{area} m² × {manos} manos" }
+      ]
+    },
+    {
+      "code": "pintura.latex_cielorraso",
+      "name": "Pintura látex en cielorraso",
+      "description_template": "Pintura látex para cielorrasos, {manos} manos, {area} m²",
+      "measure_unit": "m2",
+      "quantity_formula": "area",
+      "parameters": [
+        { "name": "area", "label": "Superficie de cielorraso", "type": "number", "unit": "m2", "default": null, "required": true, "min": 0.1, "max": 100000 },
+        { "name": "manos", "label": "Cantidad de manos", "type": "integer", "unit": "u", "default": 2, "required": true, "min": 1, "max": 5 },
+        { "name": "rendimiento", "label": "Rendimiento por mano", "type": "number", "unit": "m2/L", "default": 9, "required": true, "min": 1, "max": 30 }
+      ],
+      "keywords": ["cielorraso", "cielorrasos", "cielo raso", "techo", "techos"],
+      "rules": [
+        { "kind": "material", "material": "pintura.latex_cielorraso", "formula": "area * manos / rendimiento", "waste_pct": 5, "explanation_template": "{area} m² × {manos} manos ÷ {rendimiento} m²/L" },
+        { "kind": "material", "material": "pintura.fijador", "formula": "area / 12", "waste_pct": 0, "explanation_template": "{area} m² ÷ 12 m²/L" },
+        { "kind": "labor", "labor_task": "pintura.mo_preparacion", "formula": "area", "waste_pct": 0, "explanation_template": "{area} m² a preparar" },
+        { "kind": "labor", "labor_task": "pintura.mo_cielorraso", "formula": "area * manos", "waste_pct": 0, "explanation_template": "{area} m² × {manos} manos" }
+      ]
+    }
+  ]
+}
