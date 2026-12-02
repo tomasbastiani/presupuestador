@@ -53,6 +53,10 @@ class Quote extends Model
         'version' => 'integer',
         'ai_cost_usd' => 'decimal:6',
         'ai_tokens_in' => 'integer',
+        'customer_id' => 'integer',
+        'parent_quote_id' => 'integer',
+        'created_by' => 'integer',
+        'assigned_user_id' => 'integer',
         'ai_tokens_out' => 'integer',
     ];
 

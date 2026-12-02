@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\PriceImportController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\QuoteInterpretationController;
 use App\Http\Controllers\Api\QuoteItemController;
+use App\Http\Controllers\Api\QuoteLifecycleController;
 use App\Http\Controllers\Api\QuoteLineController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,13 @@ Route::prefix('v1')->group(function () {
         Route::put('/quotes/{quote}/items/{item}', [QuoteItemController::class, 'update']);
         Route::delete('/quotes/{quote}/items/{item}', [QuoteItemController::class, 'destroy']);
         Route::post('/quotes/{quote}/items/{item}/lines', [QuoteItemController::class, 'storeLine']);
+        Route::post('/quotes/{quote}/pdf', [QuoteLifecycleController::class, 'generatePdf']);
+        Route::get('/quotes/{quote}/pdf', [QuoteLifecycleController::class, 'downloadPdf']);
+        Route::post('/quotes/{quote}/send', [QuoteLifecycleController::class, 'send']);
+        Route::patch('/quotes/{quote}/status', [QuoteLifecycleController::class, 'status']);
+        Route::post('/quotes/{quote}/new-version', [QuoteLifecycleController::class, 'newVersion']);
+        Route::post('/quotes/{quote}/duplicate', [QuoteLifecycleController::class, 'duplicate']);
+        Route::post('/quotes/{quote}/notes', [QuoteLifecycleController::class, 'addNote']);
         Route::patch('/quote-lines/{quoteLine}', [QuoteLineController::class, 'update']);
         Route::delete('/quote-lines/{quoteLine}', [QuoteLineController::class, 'destroy']);
 

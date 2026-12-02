@@ -14,7 +14,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Vencimiento automático de presupuestos enviados
+        $schedule->command('quotes:expire')->hourly()->withoutOverlapping();
     }
 
     /**
