@@ -272,7 +272,7 @@ export interface Quote extends QuoteSummary {
 }
 
 export interface Dashboard {
-  month: { created: number; sent: number; accepted: number; acceptance_rate: number | null };
+  month: { label: string; created: number; sent: number; accepted: number; rejected: number; acceptance_rate: number | null };
   amounts: { quoted: string; accepted: string };
   avg_hours_to_send: number | null;
   top_work_items: { code: string; name: string; count: number }[];

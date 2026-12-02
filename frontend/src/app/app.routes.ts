@@ -10,7 +10,9 @@ export const routes: Routes = [
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'quotes' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent) },
+      { path: 'settings', canActivate: [ownerGuard], loadComponent: () => import('./pages/settings/settings.component').then((m) => m.SettingsComponent) },
       { path: 'quotes', loadComponent: () => import('./pages/quotes/quotes-list.component').then((m) => m.QuotesListComponent) },
       { path: 'quotes/new', loadComponent: () => import('./pages/quotes/new-quote.component').then((m) => m.NewQuoteComponent) },
       { path: 'quotes/:id',loadComponent: () => import('./pages/quotes/quote-editor.component').then((m) => m.QuoteEditorComponent) },

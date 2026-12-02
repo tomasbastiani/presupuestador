@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Catalog\TradeController;
 use App\Http\Controllers\Api\Catalog\WorkItemController;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\PriceController;
 use App\Http\Controllers\Api\PriceImportController;
 use App\Http\Controllers\Api\QuoteController;
@@ -30,6 +31,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
 
         Route::get('/company/logo', [CompanyController::class, 'logo']);
+        Route::get('/dashboard', DashboardController::class);
         Route::apiResource('customers', CustomerController::class);
 
         // Catálogo: lectura para todos
