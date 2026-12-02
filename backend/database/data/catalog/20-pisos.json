@@ -1,0 +1,55 @@
+{
+  "_nota": "VALORES DE EJEMPLO (etapa 9). Rubro cargado solo con datos, sin cambios de código. Un profesional del rubro debe revisar fórmulas y precios.",
+  "optional": true,
+  "trade": {
+    "code": "pisos",
+    "name": "Pisos y revestimientos cerámicos",
+    "sequence": 20,
+    "default_crew_size": 2,
+    "constants": { "alto_default": 2.6 }
+  },
+  "materials": [
+    { "code": "pisos.porcellanato", "name": "Porcellanato / cerámico", "unit": "u", "pack_size": 1, "pack_label": "caja 1,44 m²", "price": 28000 },
+    { "code": "pisos.adhesivo", "name": "Adhesivo cementicio", "unit": "kg", "pack_size": 30, "pack_label": "bolsa 30 kg", "price": 9500 },
+    { "code": "pisos.pastina", "name": "Pastina", "unit": "kg", "pack_size": 5, "pack_label": "bolsa 5 kg", "price": 6000 },
+    { "code": "pisos.zocalo", "name": "Zócalo cerámico", "unit": "ml", "pack_size": 1, "pack_label": "metro lineal", "price": 3500 }
+  ],
+  "labor_tasks": [
+    { "code": "pisos.mo_colocacion", "name": "Colocación de piso cerámico / porcellanato", "unit": "m2", "hours_per_unit": 0.5, "price": 9000 },
+    { "code": "pisos.mo_zocalo", "name": "Colocación de zócalo", "unit": "ml", "hours_per_unit": 0.15, "price": 2500 }
+  ],
+  "work_items": [
+    {
+      "code": "pisos.ceramico",
+      "name": "Piso cerámico / porcellanato",
+      "description_template": "Colocación de piso cerámico o porcellanato, {area} m²",
+      "measure_unit": "m2",
+      "quantity_formula": "area",
+      "parameters": [
+        { "name": "area", "label": "Superficie de piso", "type": "number", "unit": "m2", "default": null, "required": true, "min": 0.1, "max": 100000, "covered_area_factor": 1 }
+      ],
+      "keywords": ["porcellanato", "porcelanato", "ceramico", "ceramica", "piso", "pisos", "+piso|porcel|ceram|baldosa"],
+      "rules": [
+        { "kind": "material", "material": "pisos.porcellanato", "formula": "area / 1.44", "waste_pct": 10, "explanation_template": "{area} m² ÷ 1,44 m²/caja" },
+        { "kind": "material", "material": "pisos.adhesivo", "formula": "area * 5", "waste_pct": 0, "explanation_template": "{area} m² × 5 kg/m²" },
+        { "kind": "material", "material": "pisos.pastina", "formula": "area * 0.3", "waste_pct": 0, "explanation_template": "{area} m² × 0,3 kg/m²" },
+        { "kind": "labor", "labor_task": "pisos.mo_colocacion", "formula": "area", "waste_pct": 0, "explanation_template": "{area} m² de piso" }
+      ]
+    },
+    {
+      "code": "pisos.zocalo",
+      "name": "Zócalo cerámico",
+      "description_template": "Colocación de zócalo cerámico, {perimetro} m",
+      "measure_unit": "ml",
+      "quantity_formula": "perimetro",
+      "parameters": [
+        { "name": "perimetro", "label": "Perímetro", "type": "number", "unit": "ml", "default": null, "required": true, "min": 0.1, "max": 10000 }
+      ],
+      "keywords": ["zocalo", "zocalos"],
+      "rules": [
+        { "kind": "material", "material": "pisos.zocalo", "formula": "perimetro", "waste_pct": 5, "explanation_template": "{perimetro} m de perímetro" },
+        { "kind": "labor", "labor_task": "pisos.mo_zocalo", "formula": "perimetro", "waste_pct": 0, "explanation_template": "{perimetro} m de zócalo" }
+      ]
+    }
+  ]
+}

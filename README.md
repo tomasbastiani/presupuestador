@@ -84,7 +84,7 @@ El seed carga 4 clientes y ~15 presupuestos en todos los estados (borrador, envi
 Ningún test accede a internet (driver de IA simulado con `Http::fake()` y `Http::preventStrayRequests()`).
 
 ```bash
-cd backend && php artisan test                                   # 70 tests (SQLite en memoria)
+cd backend && php artisan test                                   # 69 tests (SQLite en memoria)
 cd frontend && npx ng test --watch=false --browsers=ChromeHeadless # tests de servicios
 ```
 
@@ -120,9 +120,20 @@ Las fórmulas solo pueden usar números, los parámetros, las constantes del rub
 
 También se puede cargar un rubro como archivo JSON en `backend/database/data/catalog/` e instalarlo con `php artisan catalog:install <rubro> --company=<slug>` (ver *Etapa 9*).
 
-## Etapa 9 — Rubro Pisos sin tocar código
+## Etapa 9 — Rubro Pisos sin tocar código (resultado)
 
-Ver la sección al final de este archivo.
+El rubro **Pisos y revestimientos cerámicos** (SPEC §8.5) se agregó **solo con datos**: el archivo [backend/database/data/catalog/20-pisos.json](backend/database/data/catalog/20-pisos.json) define el rubro (sequence 20), los materiales (caja de 1,44 m², adhesivo en bolsa de 30 kg, pastina, zócalo), las tareas y las partidas `pisos.ceramico` y `pisos.zocalo` con sus reglas. **No se modificó ningún archivo PHP ni TypeScript** para que funcione: el motor, el intérprete sin IA, el probador, el cronograma y el PDF lo toman como cualquier otro rubro. Lo mismo se puede cargar a mano desde la UI de Catálogo.
+
+Es opcional (`"optional": true`): no se instala al registrar una empresa. Para instalarlo:
+
+```bash
+cd backend
+php artisan catalog:install pisos --company=reformas-del-sur
+```
+
+Verificación (test `FloorsTradeWithoutCodeTest`): el pedido *"Colocar porcellanato en piso de 30 m2 con zócalo de 22 ml"* se interpreta sin IA y da 23 cajas (30 ÷ 1,44 + 10 % = 22,92), 5 bolsas de adhesivo, 2 de pastina, 24 m de zócalo, 18,3 h de mano de obra (2 días), total **$ 1.749.962,50** con los precios de ejemplo; y en un presupuesto combinado el cronograma ordena Durlock → Pisos → Pintura.
+
+Único ajuste necesario fuera de los datos: ninguno. (El comando `catalog:install` es genérico y se agregó en la etapa 8.)
 
 ## Decisiones (diferencias con la SPEC)
 
