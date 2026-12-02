@@ -1,0 +1,122 @@
+<div class="page">
+  <div class="page-header"><h1>Precios</h1></div>
+  <app-example-banner [show]="examplePrices()" />
+
+  <mat-tab-group>
+    <mat-tab label="Precios vigentes">
+      <mat-card>
+        @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+        <div class="row mt">
+          <mat-form-field class="filter"><mat-label>Tipo</mat-label>
+            <mat-select [(ngModel)]="filters.type" (ngModelChange)="load()">
+              <mat-option value="">Todos</mat-option><mat-option value="material">Materiales</mat-option><mat-option value="labor_task">Mano de obra</mat-option>
+            </mat-select></mat-form-field>
+          <mat-form-field class="filter"><mat-label>Rubro</mat-label>
+            <mat-select [(ngModel)]="filters.trade_id" (ngModelChange)="load()">
+              <mat-option [value]="null">Todos</mat-option>
+              @for (t of trades(); track t.id) { <mat-option [value]="t.id">{{ t.name }}</mat-option> }
+            </mat-select></mat-form-field>
+          <mat-slide-toggle [(ngModel)]="filters.stale" (ngModelChange)="load()">Solo desactualizados o sin precio</mat-slide-toggle>
+          <span class="grow"></span>
+          <span class="muted small">Desactualizado = más de {{ staleDays() }} días</span>
+        </div>
+        <div class="table-wrap">
+          <table mat-table [dataSource]="rows()" multiTemplateDataRows>
+            <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let r"><code>{{ r.code }}</code></td></ng-container>
+            <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Ítem</th>
+              <td mat-cell *matCellDef="let r">{{ r.name }}<div class="muted small">{{ r.priceable_type === 'material' ? 'por ' + (r.pack_label || r.unit) : 'por ' + r.unit }}</div></td></ng-container>
+            <ng-container matColumnDef="trade"><th mat-header-cell *matHeaderCellDef>Rubro</th><td mat-cell *matCellDef="let r">{{ r.trade_name || '—' }}</td></ng-container>
+            <ng-container matColumnDef="current"><th mat-header-cell *matHeaderCellDef class="num">Precio vigente</th>
+              <td mat-cell *matCellDef="let r" class="num">@if (r.current) { {{ r.current.price | ars }} } @else { <span class="missing">Sin precio</span> }</td></ng-container>
+            <ng-container matColumnDef="valid_from"><th mat-header-cell *matHeaderCellDef>Desde</th>
+              <td mat-cell *matCellDef="let r">@if (r.current) { {{ r.current.valid_from | fdate }} @if (r.current.is_stale) { <span class="stale" matTooltip="Precio desactualizado">⚠ desactualizado</span> } }</td></ng-container>
+            <ng-container matColumnDef="source"><th mat-header-cell *matHeaderCellDef>Origen</th><td mat-cell *matCellDef="let r">{{ r.current ? sourceLabel(r.current.source) : '' }}</td></ng-container>
+            <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let r" class="num">
+                <button mat-icon-button (click)="toggle(r); $event.stopPropagation()" matTooltip="Historial"><mat-icon>history</mat-icon></button>
+                <button mat-icon-button (click)="newPrice(r); $event.stopPropagation()" matTooltip="Nuevo precio"><mat-icon>add_circle</mat-icon></button>
+              </td></ng-container>
+            <ng-container matColumnDef="history">
+              <td mat-cell *matCellDef="let r" [attr.colspan]="cols.length" class="history">
+                @for (h of r.history; track h.id) { <div>{{ h.valid_from | fdate }} — <strong>{{ h.price | ars }}</strong> <span class="muted">({{ sourceLabel(h.source) }})</span></div> }
+                @if (!r.history.length) { <div class="muted">Sin historial.</div> }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="cols"></tr>
+            <tr mat-row *matRowDef="let row; columns: cols" class="clickable" (click)="toggle(row)"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['history']; when: isExpanded" class="expanded-row"></tr>
+          </table>
+        </div>
+        @if (!loading() && !rows().length) { <div class="empty-state"><mat-icon>sell</mat-icon><p>No hay precios con estos filtros.</p></div> }
+      </mat-card>
+    </mat-tab>
+
+    <mat-tab label="Ajuste masivo">
+      <mat-card>
+        <mat-card-content>
+          <p class="muted">Crea precios nuevos a partir de los vigentes, aplicando un porcentaje. Nunca se pisan los anteriores.</p>
+          <div class="row">
+            <mat-form-field class="filter"><mat-label>Porcentaje</mat-label><input matInput inputmode="decimal" [(ngModel)]="bulk.percent" placeholder="ej.: 8,5" /><span matTextSuffix>%</span></mat-form-field>
+            <mat-form-field class="filter"><mat-label>Rubro</mat-label>
+              <mat-select [(ngModel)]="bulk.trade_id"><mat-option [value]="null">Todos</mat-option>
+                @for (t of trades(); track t.id) { <mat-option [value]="t.id">{{ t.name }}</mat-option> }</mat-select></mat-form-field>
+            <mat-form-field class="filter"><mat-label>Tipo</mat-label>
+              <mat-select [(ngModel)]="bulk.priceable_type"><mat-option value="">Todos</mat-option><mat-option value="material">Materiales</mat-option><mat-option value="labor_task">Mano de obra</mat-option></mat-select></mat-form-field>
+            <mat-form-field class="filter"><mat-label>Vigente desde</mat-label><input matInput type="date" [(ngModel)]="bulk.valid_from" /></mat-form-field>
+            <button mat-stroked-button (click)="previewBulk()"><mat-icon>visibility</mat-icon> Vista previa</button>
+          </div>
+          @if (bulkPreview(); as p) {
+            <p><strong>{{ p.count }}</strong> precios a ajustar.</p>
+            <div class="preview-table">
+              <table class="mat-mdc-table full">
+                <tr><th align="left">Código</th><th align="left">Ítem</th><th class="num">Antes</th><th class="num">Después</th></tr>
+                @for (r of p.rows; track r.code) { <tr><td><code>{{ r.code }}</code></td><td>{{ r.name }}</td><td class="num">{{ r.price_before | ars }}</td><td class="num"><strong>{{ r.price_after | ars }}</strong></td></tr> }
+              </table>
+            </div>
+            <button mat-flat-button color="primary" class="mt" (click)="applyBulk()" [disabled]="!p.count"><mat-icon>done_all</mat-icon> Aplicar ajuste</button>
+          }
+        </mat-card-content>
+      </mat-card>
+    </mat-tab>
+
+    <mat-tab label="Importar CSV">
+      <mat-card>
+        <mat-card-content>
+          <p class="muted">Columnas: <code>tipo</code> (material / mano_obra), <code>codigo</code>, <code>precio</code>. Separador punto y coma o coma. Precio con coma o punto decimal.</p>
+          <div class="row">
+            <button mat-stroked-button (click)="downloadTemplate()"><mat-icon>download</mat-icon> Descargar plantilla</button>
+            <input type="file" accept=".csv,text/csv" (change)="onFile($event)" />
+            <mat-form-field class="filter"><mat-label>Vigente desde</mat-label><input matInput type="date" [(ngModel)]="importValidFrom" /></mat-form-field>
+            <button mat-flat-button color="primary" (click)="upload()" [disabled]="!importFile"><mat-icon>upload</mat-icon> Subir y previsualizar</button>
+          </div>
+          @if (currentImport(); as imp) {
+            <h3>Importación #{{ imp.id }} — {{ statusLabel(imp.status) }}</h3>
+            <p>{{ imp.rows_ok }} filas válidas · <span [class.missing]="imp.rows_error > 0">{{ imp.rows_error }} con errores</span> · vigente desde {{ imp.valid_from | fdate }}</p>
+            @for (e of imp.errors ?? []; track $index) { <div class="err-row">Fila {{ e.row }}: {{ e.message }}</div> }
+            @if (imp.preview?.length) {
+              <div class="preview-table mt">
+                <table class="mat-mdc-table full">
+                  <tr><th align="left">Fila</th><th align="left">Código</th><th align="left">Ítem</th><th class="num">Actual</th><th class="num">Nuevo</th></tr>
+                  @for (r of imp.preview; track r.row) { <tr><td>{{ r.row }}</td><td><code>{{ r.codigo }}</code></td><td>{{ r.nombre }}</td><td class="num">{{ r.precio_actual | ars }}</td><td class="num"><strong>{{ r.precio_nuevo | ars }}</strong></td></tr> }
+                </table>
+              </div>
+            }
+            <div class="row mt">
+              @if (imp.status === 'preview') { <button mat-flat-button color="primary" (click)="applyImport(imp)" [disabled]="!imp.rows_ok"><mat-icon>done</mat-icon> Aplicar {{ imp.rows_ok }} precios</button> }
+              @if (imp.status === 'applied') { <button mat-stroked-button color="warn" (click)="rollbackImport(imp)"><mat-icon>undo</mat-icon> Revertir</button> }
+            </div>
+          }
+          <h3 class="mt">Importaciones anteriores</h3>
+          @for (imp of imports(); track imp.id) {
+            <div class="row small">
+              <span>#{{ imp.id }} · {{ imp.created_at | fdate }} · {{ statusLabel(imp.status) }} · {{ imp.rows_ok }} ok / {{ imp.rows_error }} errores</span>
+              @if (imp.status === 'applied') { <button mat-button color="warn" (click)="rollbackImport(imp)">Revertir</button> }
+              @if (imp.status === 'preview') { <button mat-button (click)="currentImport.set(imp)">Ver</button> }
+            </div>
+          }
+          @if (!imports().length) { <p class="muted small">Todavía no hay importaciones.</p> }
+        </mat-card-content>
+      </mat-card>
+    </mat-tab>
+  </mat-tab-group>
+</div>

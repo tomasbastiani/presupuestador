@@ -1,13 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 const ars = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const NBSP = new RegExp(String.fromCharCode(160), 'g');
 
 /** "$ 1.234,56" */
 export function formatArs(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—';
   const n = typeof value === 'number' ? value : Number(value);
   if (Number.isNaN(n)) return '—';
-  return ars.format(n).replace(/ /g, ' ');
+  return ars.format(n).replace(NBSP, ' ');
 }
 
 /** Número con coma decimal, sin ceros de más. */

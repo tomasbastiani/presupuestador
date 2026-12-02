@@ -1,0 +1,166 @@
+<div class="page">
+  <div class="page-header">
+    <button mat-icon-button routerLink="/catalog" aria-label="Volver"><mat-icon>arrow_back</mat-icon></button>
+    <h1>{{ isNew() ? 'Nueva partida tipo' : form.name }}</h1>
+    @if (!readonly()) {
+      <button mat-flat-button color="primary" (click)="save()" [disabled]="saving()"><mat-icon>save</mat-icon> Guardar partida</button>
+    }
+  </div>
+  <app-example-banner />
+
+  <mat-card>
+    <mat-card-header><mat-card-title>Datos de la partida</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="grid">
+        <mat-form-field><mat-label>Rubro</mat-label>
+          <mat-select [(ngModel)]="form.trade_id" [disabled]="readonly()">
+            @for (t of trades(); track t.id) { <mat-option [value]="t.id">{{ t.name }}</mat-option> }
+          </mat-select></mat-form-field>
+        <mat-form-field><mat-label>Código</mat-label><input matInput [(ngModel)]="form.code" [disabled]="readonly()" placeholder="rubro.partida" /></mat-form-field>
+        <mat-form-field class="span2"><mat-label>Nombre</mat-label><input matInput [(ngModel)]="form.name" [disabled]="readonly()" /></mat-form-field>
+        <mat-form-field><mat-label>Unidad de medida</mat-label>
+          <mat-select [(ngModel)]="form.measure_unit" [disabled]="readonly()">
+            @for (u of ['m2', 'ml', 'u']; track u) { <mat-option [value]="u">{{ u }}</mat-option> }
+          </mat-select></mat-form-field>
+        <mat-form-field><mat-label>Fórmula de cantidad</mat-label>
+          <input matInput class="mono" [(ngModel)]="form.quantity_formula" (ngModelChange)="checkQty()" [disabled]="readonly()" placeholder="area" />
+          @if (qtyCheck(); as c) { <mat-hint [class.bad]="!c.valid" [class.good]="c.valid">{{ c.valid ? '✓ Fórmula válida' : c.error }}</mat-hint> }
+        </mat-form-field>
+        <mat-form-field class="span2"><mat-label>Descripción para el PDF</mat-label>
+          <input matInput [(ngModel)]="form.description_template" [disabled]="readonly()" />
+          <mat-hint>Usá {{ '{' }}parametro{{ '}' }} para insertar valores, por ejemplo {{ '{' }}area{{ '}' }} m²</mat-hint></mat-form-field>
+        <mat-form-field class="span2"><mat-label>Palabras clave (separadas por coma)</mat-label>
+          <input matInput [(ngModel)]="form.keywords" [disabled]="readonly()" />
+          <mat-hint>Ayudan a la IA y al intérprete sin IA a reconocer la partida</mat-hint></mat-form-field>
+        <mat-slide-toggle [(ngModel)]="form.is_active" [disabled]="readonly()">Activa</mat-slide-toggle>
+      </div>
+      @if (constantNames().length) {
+        <p class="muted small">Constantes del rubro disponibles en las fórmulas: <code>{{ constantNames().join(', ') }}</code></p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header><mat-card-title>Parámetros</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="table-wrap">
+        <table class="edit-table">
+          <thead><tr><th>Nombre</th><th>Etiqueta</th><th>Tipo</th><th>Unidad</th><th>Por defecto</th><th>Req.</th><th>Mín.</th><th>Máx.</th><th>Opciones (valor:etiqueta)</th><th>Derivado (fórmula)</th><th></th></tr></thead>
+          <tbody>
+            @for (p of params; track p; let i = $index) {
+              <tr>
+                <td><input class="cell mono" [(ngModel)]="p.name" [disabled]="readonly()" /></td>
+                <td><input class="cell" [(ngModel)]="p.label" [disabled]="readonly()" /></td>
+                <td><select class="cell" [(ngModel)]="p.type" [disabled]="readonly() || !!p.derived">
+                  <option value="number">número</option><option value="integer">entero</option><option value="boolean">sí/no</option><option value="select">opciones</option></select></td>
+                <td><input class="cell xs" [(ngModel)]="p.unit" [disabled]="readonly()" /></td>
+                <td><input class="cell sm" [(ngModel)]="p.default" [disabled]="readonly() || !!p.derived" [placeholder]="p.type === 'boolean' ? 'true/false' : ''" /></td>
+                <td><input type="checkbox" [(ngModel)]="p.required" [disabled]="readonly() || !!p.derived" /></td>
+                <td><input class="cell xs" [(ngModel)]="p.min" [disabled]="readonly() || !!p.derived" /></td>
+                <td><input class="cell xs" [(ngModel)]="p.max" [disabled]="readonly() || !!p.derived" /></td>
+                <td><input class="cell" [(ngModel)]="p.options" [disabled]="readonly() || p.type !== 'select'" /></td>
+                <td><input class="cell mono" [(ngModel)]="p.derived" [disabled]="readonly()" placeholder="ej.: largo * alto" /></td>
+                <td class="nowrap">
+                  @if (!readonly()) {
+                    <button mat-icon-button (click)="moveParam(i, -1)" matTooltip="Subir"><mat-icon>arrow_upward</mat-icon></button>
+                    <button mat-icon-button (click)="removeParam(i)" matTooltip="Quitar"><mat-icon>close</mat-icon></button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (!readonly()) { <button mat-stroked-button class="mt" (click)="addParam()"><mat-icon>add</mat-icon> Agregar parámetro</button> }
+      <p class="muted small">El valor por defecto puede ser un número o el nombre de una constante del rubro (por ejemplo <code>alto_default</code>). Los parámetros derivados se calculan antes de las reglas.</p>
+      @if (formErrors().length) {
+        <div class="banner-warn"><mat-icon>error</mat-icon><div>@for (e of formErrors(); track $index) { <div>{{ e }}</div> }</div></div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (!isNew()) {
+    <mat-card>
+      <mat-card-header><mat-card-title>Reglas de consumo</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p class="muted small">Variables disponibles: parámetros, constantes del rubro y <code>quantity</code>. Funciones: ceil, floor, round, max, min.</p>
+        @for (r of rules(); track $index) {
+          <div class="rule" [class.dirty]="r.dirty">
+            <div class="rule-head">
+              <span class="chip" [class.status-sent]="r.kind === 'material'" [class.status-accepted]="r.kind === 'labor'">{{ r.kind === 'material' ? 'Material' : 'Mano de obra' }}</span>
+              @if (r.kind === 'material') {
+                <mat-form-field class="target"><mat-label>Material</mat-label>
+                  <mat-select [(ngModel)]="r.material_id" (ngModelChange)="r.dirty = true" [disabled]="readonly()">
+                    @for (m of materials(); track m.id) { <mat-option [value]="m.id">{{ m.name }}</mat-option> }
+                  </mat-select></mat-form-field>
+              } @else {
+                <mat-form-field class="target"><mat-label>Tarea</mat-label>
+                  <mat-select [(ngModel)]="r.labor_task_id" (ngModelChange)="r.dirty = true" [disabled]="readonly()">
+                    @for (t of tasks(); track t.id) { <mat-option [value]="t.id">{{ t.name }}</mat-option> }
+                  </mat-select></mat-form-field>
+              }
+              <span class="muted small">{{ ruleTarget(r) }}</span>
+            </div>
+            <div class="rule-body">
+              <mat-form-field class="formula"><mat-label>Fórmula (cantidad en unidad de consumo)</mat-label>
+                <input matInput class="mono" [(ngModel)]="r.formula" (ngModelChange)="checkRule(r, 'rule')" [disabled]="readonly()" />
+                @if (r.check; as c) { <mat-hint [class.bad]="!c.valid" [class.good]="c.valid">{{ c.valid ? '✓ válida' : c.error }}</mat-hint> }
+              </mat-form-field>
+              <mat-form-field class="cond"><mat-label>Condición (opcional)</mat-label>
+                <input matInput class="mono" [(ngModel)]="r.condition" (ngModelChange)="checkRule(r, 'cond')" [disabled]="readonly()" placeholder="aislacion == true" />
+                @if (r.condCheck; as c) { <mat-hint [class.bad]="!c.valid" [class.good]="c.valid">{{ c.valid ? '✓ válida' : c.error }}</mat-hint> }
+              </mat-form-field>
+              <mat-form-field class="waste"><mat-label>Desperdicio</mat-label>
+                <input matInput inputmode="decimal" [(ngModel)]="r.wasteText" (ngModelChange)="r.dirty = true" [disabled]="readonly()" /><span matTextSuffix>%</span></mat-form-field>
+              <mat-form-field class="expl"><mat-label>Plantilla de explicación</mat-label>
+                <input matInput [(ngModel)]="r.explanation_template" (ngModelChange)="r.dirty = true" [disabled]="readonly()" /></mat-form-field>
+              @if (!readonly()) {
+                <div class="nowrap">
+                  <button mat-icon-button color="primary" (click)="saveRule(r)" matTooltip="Guardar regla" [disabled]="!r.dirty"><mat-icon>save</mat-icon></button>
+                  <button mat-icon-button (click)="deleteRule(r)" matTooltip="Eliminar regla"><mat-icon>delete</mat-icon></button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (!rules().length) { <p class="muted">Esta partida todavía no tiene reglas.</p> }
+        @if (!readonly()) {
+          <div class="row mt">
+            <button mat-stroked-button (click)="addRule('material')"><mat-icon>add</mat-icon> Regla de material</button>
+            <button mat-stroked-button (click)="addRule('labor')"><mat-icon>add</mat-icon> Regla de mano de obra</button>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Probador</mat-card-title><mat-card-subtitle>Ingresá parámetros de ejemplo y mirá el cálculo (no se guarda nada)</mat-card-subtitle></mat-card-header>
+      <mat-card-content>
+        @if (item(); as w) {
+          <app-param-inputs [defs]="w.parameters" [values]="testValues" [computedValues]="testResult()?.params ?? null" (changed)="testValues = $event" />
+        }
+        <button mat-flat-button color="accent" (click)="runTest()"><mat-icon>science</mat-icon> Probar cálculo</button>
+        @if (testError()) { <div class="banner-warn mt"><mat-icon>error</mat-icon>{{ testError() }}</div> }
+        @if (testResult(); as t) {
+          <p class="mt"><strong>{{ t.description }}</strong> — cantidad: {{ t.quantity | num:4 }} {{ t.unit }}</p>
+          <div class="table-wrap">
+            <table mat-table [dataSource]="t.lines">
+              <ng-container matColumnDef="description"><th mat-header-cell *matHeaderCellDef>Línea</th>
+                <td mat-cell *matCellDef="let l">{{ l.description }}<div class="muted small">{{ l.explanation }}</div></td></ng-container>
+              <ng-container matColumnDef="quantity"><th mat-header-cell *matHeaderCellDef class="num">Cantidad</th>
+                <td mat-cell *matCellDef="let l" class="num">{{ l.quantity | num:2 }} {{ l.unit }}@if (l.hours) { <div class="muted small">{{ l.hours | num:2 }} h</div> }</td></ng-container>
+              <ng-container matColumnDef="packs"><th mat-header-cell *matHeaderCellDef class="num">Presentación</th>
+                <td mat-cell *matCellDef="let l" class="num">@if (l.packs) { {{ l.packs | num:0 }} × {{ l.pack_label || 'u' }} }</td></ng-container>
+              <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef class="num">Precio unit.</th>
+                <td mat-cell *matCellDef="let l" class="num">@if (l.price_missing) { <span class="bad">Sin precio</span> } @else { {{ l.unit_price | ars }} }</td></ng-container>
+              <ng-container matColumnDef="subtotal"><th mat-header-cell *matHeaderCellDef class="num">Subtotal</th><td mat-cell *matCellDef="let l" class="num">{{ l.subtotal | ars }}</td></ng-container>
+              <tr mat-header-row *matHeaderRowDef="testCols"></tr>
+              <tr mat-row *matRowDef="let row; columns: testCols"></tr>
+            </table>
+          </div>
+          <p class="totals">Materiales {{ t.totals.materials | ars }} · Mano de obra {{ t.totals.labor | ars }} · <strong>Costo {{ t.totals.cost | ars }}</strong> · {{ t.totals.hours | num:2 }} h</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

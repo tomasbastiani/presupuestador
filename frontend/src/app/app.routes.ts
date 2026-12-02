@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards';
+import { authGuard, guestGuard, ownerGuard } from './core/guards';
 import { ShellComponent } from './layout/shell.component';
 
 export const routes: Routes = [
@@ -13,6 +13,9 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'customers' },
       { path: 'customers', loadComponent: () => import('./pages/customers/customers-list.component').then((m) => m.CustomersListComponent) },
       { path: 'customers/:id', loadComponent: () => import('./pages/customers/customer-detail.component').then((m) => m.CustomerDetailComponent) },
+      { path: 'catalog', loadComponent: () => import('./pages/catalog/catalog.component').then((m) => m.CatalogComponent) },
+      { path: 'catalog/work-items/:id', loadComponent: () => import('./pages/catalog/work-item-editor.component').then((m) => m.WorkItemEditorComponent) },
+      { path: 'prices', canActivate: [ownerGuard], loadComponent: () => import('./pages/prices/prices.component').then((m) => m.PricesComponent) },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -1,0 +1,126 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Catálogo</h1>
+    <mat-form-field class="filter">
+      <mat-label>Rubro</mat-label>
+      <mat-select [ngModel]="tradeFilter()" (ngModelChange)="tradeFilter.set($event)">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (t of trades(); track t.id) { <mat-option [value]="t.id">{{ t.name }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <app-example-banner [show]="exampleCount() > 0" />
+
+  <mat-tab-group>
+    <mat-tab label="Partidas tipo">
+      <mat-card>
+        @if (auth.isOwner()) {
+          <div class="row mt mb"><span class="grow muted small">Cada partida define sus parámetros y las reglas de consumo (fórmulas).</span>
+            <a mat-flat-button color="primary" routerLink="/catalog/work-items/new"><mat-icon>add</mat-icon> Nueva partida</a></div>
+        }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="filteredWorkItems()">
+            <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let w"><code>{{ w.code }}</code></td></ng-container>
+            <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let w"><a [routerLink]="['/catalog/work-items', w.id]">{{ w.name }}</a></td></ng-container>
+            <ng-container matColumnDef="trade"><th mat-header-cell *matHeaderCellDef>Rubro</th><td mat-cell *matCellDef="let w">{{ w.trade?.name }}</td></ng-container>
+            <ng-container matColumnDef="unit"><th mat-header-cell *matHeaderCellDef>Unidad</th><td mat-cell *matCellDef="let w">{{ w.measure_unit }}</td></ng-container>
+            <ng-container matColumnDef="rules"><th mat-header-cell *matHeaderCellDef class="num">Reglas</th><td mat-cell *matCellDef="let w" class="num">{{ w.rules_count }}</td></ng-container>
+            <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let w" class="num">
+                <a mat-icon-button [routerLink]="['/catalog/work-items', w.id]" [matTooltip]="auth.isOwner() ? 'Editar y probar' : 'Ver y probar'"><mat-icon>{{ auth.isOwner() ? 'edit' : 'visibility' }}</mat-icon></a>
+                @if (auth.isOwner()) { <button mat-icon-button (click)="remove('workItem', w.id)" matTooltip="Eliminar"><mat-icon>delete</mat-icon></button> }
+              </td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="wiCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: wiCols" [class.inactive]="!row.is_active"></tr>
+          </table>
+        </div>
+        @if (!filteredWorkItems().length) { <div class="empty-state"><mat-icon>category</mat-icon><p>No hay partidas para este rubro.</p></div> }
+      </mat-card>
+    </mat-tab>
+
+    <mat-tab label="Rubros">
+      <mat-card>
+        @if (auth.isOwner()) { <div class="row mt mb"><span class="grow"></span><button mat-flat-button color="primary" (click)="editTrade()"><mat-icon>add</mat-icon> Nuevo rubro</button></div> }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="trades()">
+            <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let t"><code>{{ t.code }}</code></td></ng-container>
+            <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Nombre</th><td mat-cell *matCellDef="let t">{{ t.name }}</td></ng-container>
+            <ng-container matColumnDef="sequence"><th mat-header-cell *matHeaderCellDef class="num">Orden</th><td mat-cell *matCellDef="let t" class="num">{{ t.sequence }}</td></ng-container>
+            <ng-container matColumnDef="crew"><th mat-header-cell *matHeaderCellDef class="num">Cuadrilla</th><td mat-cell *matCellDef="let t" class="num">{{ t.default_crew_size }}</td></ng-container>
+            <ng-container matColumnDef="constants"><th mat-header-cell *matHeaderCellDef>Constantes</th><td mat-cell *matCellDef="let t"><code>{{ constantsText(t) }}</code></td></ng-container>
+            <ng-container matColumnDef="counts"><th mat-header-cell *matHeaderCellDef class="num">Partidas</th><td mat-cell *matCellDef="let t" class="num">{{ t.work_items_count }}</td></ng-container>
+            <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let t" class="num">
+                @if (auth.isOwner()) {
+                  <button mat-icon-button (click)="editTrade(t)" matTooltip="Editar"><mat-icon>edit</mat-icon></button>
+                  <button mat-icon-button (click)="remove('trade', t.id)" matTooltip="Eliminar"><mat-icon>delete</mat-icon></button>
+                }
+              </td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="tradeCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: tradeCols" [class.inactive]="!row.is_active"></tr>
+          </table>
+        </div>
+      </mat-card>
+    </mat-tab>
+
+    <mat-tab label="Materiales">
+      <mat-card>
+        @if (auth.isOwner()) { <div class="row mt mb"><span class="grow"></span><button mat-flat-button color="primary" (click)="editMaterial()"><mat-icon>add</mat-icon> Nuevo material</button></div> }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="filteredMaterials()">
+            <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let m"><code>{{ m.code }}</code></td></ng-container>
+            <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Nombre</th><td mat-cell *matCellDef="let m">{{ m.name }}</td></ng-container>
+            <ng-container matColumnDef="unit"><th mat-header-cell *matHeaderCellDef>Unidad</th><td mat-cell *matCellDef="let m">{{ m.unit }}</td></ng-container>
+            <ng-container matColumnDef="pack"><th mat-header-cell *matHeaderCellDef>Presentación</th><td mat-cell *matCellDef="let m">{{ m.pack_label || ((m.pack_size | num:4) + ' ' + m.unit) }}</td></ng-container>
+            <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef class="num">Precio vigente</th>
+              <td mat-cell *matCellDef="let m" class="num">
+                @if (m.current_price) { {{ m.current_price.price | ars }}
+                  @if (m.current_price.is_stale) { <div class="stale">desactualizado ({{ m.current_price.valid_from | fdate }})</div> }
+                } @else { <span class="muted">Sin precio</span> }
+              </td></ng-container>
+            <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let m" class="num">
+                @if (auth.isOwner()) {
+                  <button mat-icon-button (click)="editMaterial(m)" matTooltip="Editar"><mat-icon>edit</mat-icon></button>
+                  <button mat-icon-button (click)="remove('material', m.id)" matTooltip="Eliminar"><mat-icon>delete</mat-icon></button>
+                }
+              </td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="matCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: matCols" [class.inactive]="!row.is_active"></tr>
+          </table>
+        </div>
+      </mat-card>
+    </mat-tab>
+
+    <mat-tab label="Mano de obra">
+      <mat-card>
+        @if (auth.isOwner()) { <div class="row mt mb"><span class="grow"></span><button mat-flat-button color="primary" (click)="editTask()"><mat-icon>add</mat-icon> Nueva tarea</button></div> }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="filteredTasks()">
+            <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let t"><code>{{ t.code }}</code></td></ng-container>
+            <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Nombre</th><td mat-cell *matCellDef="let t">{{ t.name }}</td></ng-container>
+            <ng-container matColumnDef="unit"><th mat-header-cell *matHeaderCellDef>Unidad</th><td mat-cell *matCellDef="let t">{{ t.unit }}</td></ng-container>
+            <ng-container matColumnDef="hpu"><th mat-header-cell *matHeaderCellDef class="num">h/unidad</th><td mat-cell *matCellDef="let t" class="num">{{ t.hours_per_unit | num:4 }}</td></ng-container>
+            <ng-container matColumnDef="price"><th mat-header-cell *matHeaderCellDef class="num">Precio vigente</th>
+              <td mat-cell *matCellDef="let t" class="num">
+                @if (t.current_price) { {{ t.current_price.price | ars }}
+                  @if (t.current_price.is_stale) { <div class="stale">desactualizado</div> }
+                } @else { <span class="muted">Sin precio</span> }
+              </td></ng-container>
+            <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let t" class="num">
+                @if (auth.isOwner()) {
+                  <button mat-icon-button (click)="editTask(t)" matTooltip="Editar"><mat-icon>edit</mat-icon></button>
+                  <button mat-icon-button (click)="remove('task', t.id)" matTooltip="Eliminar"><mat-icon>delete</mat-icon></button>
+                }
+              </td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="taskCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: taskCols" [class.inactive]="!row.is_active"></tr>
+          </table>
+        </div>
+      </mat-card>
+    </mat-tab>
+  </mat-tab-group>
+</div>
