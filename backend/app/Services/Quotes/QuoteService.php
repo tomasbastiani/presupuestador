@@ -108,7 +108,7 @@ class QuoteService
     {
         $constants = $workItem->trade?->constants ?? [];
         foreach ($workItem->parameterDefinitions() as $def) {
-            if (! empty($def['derived'])) {
+            if (! empty($def['derived']) || ! empty($def['silent_default'])) {
                 continue;
             }
             $name = $def['name'];
@@ -276,6 +276,35 @@ class QuoteService
     private function stripOverrideNote(?string $text): string
     {
         return (string) preg_replace('/ \[editada manualmente: .*\]$/u', '', (string) $text);
+    }
+
+    /**
+     * Confirma o corrige un supuesto. Si corrige el valor de un parámetro, actualiza la partida y recalcula.
+     */
+    public function updateAssumption(Quote $quote, QuoteAssumption $assumption, array $data): void
+    {
+        DB::transaction(function () use ($quote, $assumption, $data) {
+            $attrs = collect($data)->only(['show_in_pdf'])->all();
+            if (isset($data['status'])) {
+                $attrs['status'] = $data['status'];
+            }
+            if (array_key_exists('value', $data) && $assumption->parameter && $assumption->quote_item_id) {
+                $item = $quote->items()->findOrFail($assumption->quote_item_id);
+                $value = is_bool($data['value']) ? ($data['value'] ? 'true' : 'false') : $data['value'];
+                $this->updateItem($quote, $item, ['parameters' => [$assumption->parameter => $value]]);
+                $item = $item->fresh(['workItem']);
+                $def = collect($item->workItem?->parameterDefinitions() ?? [])->firstWhere('name', $assumption->parameter) ?? ['name' => $assumption->parameter];
+                $stored = $item->parameters[$assumption->parameter] ?? $value;
+                $attrs['value'] = is_bool($stored) ? ($stored ? 'true' : 'false') : (string) $stored;
+                $attrs['status'] = 'corrected';
+                $attrs['text'] = ($item->workItem?->name ? $item->workItem->name.': ' : '').mb_strtolower($def['label'] ?? $assumption->parameter)
+                    .' corregido a '.(is_bool($stored) ? ($stored ? 'sí' : 'no') : $this->formatValue($def, $stored)).'.';
+            } elseif (! empty($data['text'])) {
+                $attrs['text'] = $data['text'];
+                $attrs['status'] = $data['status'] ?? 'corrected';
+            }
+            $assumption->update($attrs);
+        });
     }
 
     public function changeStatus(Quote $quote, string $to, ?User $user, array $extra = []): void

@@ -31,7 +31,7 @@
           <mat-hint>Usá {{ '{' }}parametro{{ '}' }} para insertar valores, por ejemplo {{ '{' }}area{{ '}' }} m²</mat-hint></mat-form-field>
         <mat-form-field class="span2"><mat-label>Palabras clave (separadas por coma)</mat-label>
           <input matInput [(ngModel)]="form.keywords" [disabled]="readonly()" />
-          <mat-hint>Ayudan a la IA y al intérprete sin IA a reconocer la partida</mat-hint></mat-form-field>
+          <mat-hint>Ayudan a reconocer la partida. Con prefijo + es un requisito (alternativas con |), por ejemplo +pint|latex</mat-hint></mat-form-field>
         <mat-slide-toggle [(ngModel)]="form.is_active" [disabled]="readonly()">Activa</mat-slide-toggle>
       </div>
       @if (constantNames().length) {

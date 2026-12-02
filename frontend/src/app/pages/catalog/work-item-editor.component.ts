@@ -20,7 +20,7 @@ import { ArsPipe, NumPipe, formatNum, parseDecimal } from '../../core/format';
 import { ParamInputsComponent, ParamValues } from '../../shared/param-inputs.component';
 import { ExampleBannerComponent } from '../../shared/example-banner.component';
 
-interface ParamRow { name: string; label: string; type: string; unit: string; default: string; required: boolean; min: string; max: string; options: string; derived: string }
+interface ParamRow { extra?: Record<string, unknown>; name: string; label: string; type: string; unit: string; default: string; required: boolean; min: string; max: string; options: string; derived: string }
 interface RuleRow extends Partial<ConsumptionRule> { check?: FormulaCheck | null; condCheck?: FormulaCheck | null; wasteText?: string; dirty?: boolean }
 
 @Component({
@@ -101,6 +101,7 @@ export class WorkItemEditorComponent implements OnInit {
       quantity_formula: w.quantity_formula, keywords: (w.keywords ?? []).join(', '), is_active: w.is_active,
     };
     this.params = (w.parameters ?? []).map((p) => ({
+      extra: Object.fromEntries(Object.entries(p).filter(([k]) => ['keywords', 'covered_area_factor', 'silent_default'].includes(k))),
       name: p.name, label: p.label, type: p.type ?? 'number', unit: p.unit ?? '', default: p.default === null || p.default === undefined ? '' : String(p.default),
       required: !!p.required, min: p.min?.toString() ?? '', max: p.max?.toString() ?? '',
       options: (p.options ?? []).map((o) => `${o.value}:${o.label}`).join(', '), derived: p.derived ?? '',
@@ -134,7 +135,7 @@ export class WorkItemEditorComponent implements OnInit {
 
   private buildParams(): ParamDef[] {
     return this.params.filter((p) => p.name.trim()).map((p) => {
-      const def: ParamDef = { name: p.name.trim(), label: p.label.trim() || p.name.trim(), type: (p.type as ParamDef['type']) ?? 'number', unit: p.unit || null };
+      const def: ParamDef = { ...(p.extra ?? {}), name: p.name.trim(), label: p.label.trim() || p.name.trim(), type: (p.type as ParamDef['type']) ?? 'number', unit: p.unit || null };
       if (p.derived.trim()) return { ...def, derived: p.derived.trim() };
       def.required = p.required;
       if (p.type === 'boolean') def.default = p.default === 'true';

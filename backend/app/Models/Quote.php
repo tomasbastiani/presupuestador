@@ -52,6 +52,8 @@ class Quote extends Model
         'estimated_days' => 'integer',
         'version' => 'integer',
         'ai_cost_usd' => 'decimal:6',
+        'ai_tokens_in' => 'integer',
+        'ai_tokens_out' => 'integer',
     ];
 
     protected $hidden = ['source_pdf_path', 'generated_pdf_path'];

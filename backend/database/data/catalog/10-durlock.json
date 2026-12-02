@@ -5,23 +5,107 @@
     "name": "Construcción en seco (Durlock)",
     "sequence": 10,
     "default_crew_size": 2,
-    "constants": { "alto_default": 2.6 }
+    "constants": {
+      "alto_default": 2.6
+    }
   },
   "materials": [
-    { "code": "durlock.placa_std_125", "name": "Placa estándar 12,5 mm 1,20 × 2,40", "unit": "u", "pack_size": 1, "pack_label": "placa 1,20 × 2,40", "price": 14500 },
-    { "code": "durlock.montante_70", "name": "Montante 70 mm × 2,60 m", "unit": "u", "pack_size": 1, "pack_label": "perfil 2,60 m", "price": 7800 },
-    { "code": "durlock.solera_70", "name": "Solera 70 mm × 2,60 m", "unit": "u", "pack_size": 1, "pack_label": "perfil 2,60 m", "price": 6300 },
-    { "code": "durlock.perfil_omega", "name": "Solera perimetral / perfil omega para cielorraso", "unit": "u", "pack_size": 1, "pack_label": "perfil 2,60 m", "price": 5600 },
-    { "code": "durlock.tornillo_t1", "name": "Tornillo T1 (perfil-perfil)", "unit": "u", "pack_size": 100, "pack_label": "caja × 100", "price": 4200, "price_age_days": 60 },
-    { "code": "durlock.tornillo_t2", "name": "Tornillo T2 (placa-perfil)", "unit": "u", "pack_size": 1000, "pack_label": "caja × 1000", "price": 15500 },
-    { "code": "durlock.masilla", "name": "Masilla lista para usar", "unit": "kg", "pack_size": 32, "pack_label": "balde 32 kg", "price": 43000 },
-    { "code": "durlock.cinta_micro", "name": "Cinta de papel microperforada", "unit": "ml", "pack_size": 75, "pack_label": "rollo 75 m", "price": 4100 },
-    { "code": "durlock.lana_vidrio_50", "name": "Lana de vidrio 50 mm", "unit": "u", "pack_size": 1, "pack_label": "rollo 18 m²", "price": 49000 }
+    {
+      "code": "durlock.placa_std_125",
+      "name": "Placa estándar 12,5 mm 1,20 × 2,40",
+      "unit": "u",
+      "pack_size": 1,
+      "pack_label": "placa 1,20 × 2,40",
+      "price": 14500
+    },
+    {
+      "code": "durlock.montante_70",
+      "name": "Montante 70 mm × 2,60 m",
+      "unit": "u",
+      "pack_size": 1,
+      "pack_label": "perfil 2,60 m",
+      "price": 7800
+    },
+    {
+      "code": "durlock.solera_70",
+      "name": "Solera 70 mm × 2,60 m",
+      "unit": "u",
+      "pack_size": 1,
+      "pack_label": "perfil 2,60 m",
+      "price": 6300
+    },
+    {
+      "code": "durlock.perfil_omega",
+      "name": "Solera perimetral / perfil omega para cielorraso",
+      "unit": "u",
+      "pack_size": 1,
+      "pack_label": "perfil 2,60 m",
+      "price": 5600
+    },
+    {
+      "code": "durlock.tornillo_t1",
+      "name": "Tornillo T1 (perfil-perfil)",
+      "unit": "u",
+      "pack_size": 100,
+      "pack_label": "caja × 100",
+      "price": 4200,
+      "price_age_days": 60
+    },
+    {
+      "code": "durlock.tornillo_t2",
+      "name": "Tornillo T2 (placa-perfil)",
+      "unit": "u",
+      "pack_size": 1000,
+      "pack_label": "caja × 1000",
+      "price": 15500
+    },
+    {
+      "code": "durlock.masilla",
+      "name": "Masilla lista para usar",
+      "unit": "kg",
+      "pack_size": 32,
+      "pack_label": "balde 32 kg",
+      "price": 43000
+    },
+    {
+      "code": "durlock.cinta_micro",
+      "name": "Cinta de papel microperforada",
+      "unit": "ml",
+      "pack_size": 75,
+      "pack_label": "rollo 75 m",
+      "price": 4100
+    },
+    {
+      "code": "durlock.lana_vidrio_50",
+      "name": "Lana de vidrio 50 mm",
+      "unit": "u",
+      "pack_size": 1,
+      "pack_label": "rollo 18 m²",
+      "price": 49000
+    }
   ],
   "labor_tasks": [
-    { "code": "durlock.mo_tabique", "name": "Estructura y emplacado de tabique", "unit": "m2", "hours_per_unit": 0.45, "price": 9500 },
-    { "code": "durlock.mo_masillado", "name": "Tomado de juntas y masillado", "unit": "m2", "hours_per_unit": 0.2, "price": 4600 },
-    { "code": "durlock.mo_cielorraso", "name": "Cielorraso armado y emplacado", "unit": "m2", "hours_per_unit": 0.6, "price": 12500 }
+    {
+      "code": "durlock.mo_tabique",
+      "name": "Estructura y emplacado de tabique",
+      "unit": "m2",
+      "hours_per_unit": 0.45,
+      "price": 9500
+    },
+    {
+      "code": "durlock.mo_masillado",
+      "name": "Tomado de juntas y masillado",
+      "unit": "m2",
+      "hours_per_unit": 0.2,
+      "price": 4600
+    },
+    {
+      "code": "durlock.mo_cielorraso",
+      "name": "Cielorraso armado y emplacado",
+      "unit": "m2",
+      "hours_per_unit": 0.6,
+      "price": 12500
+    }
   ],
   "work_items": [
     {
@@ -31,24 +115,142 @@
       "measure_unit": "m2",
       "quantity_formula": "area",
       "parameters": [
-        { "name": "largo", "label": "Largo", "type": "number", "unit": "m", "default": null, "required": true, "min": 0.1, "max": 500 },
-        { "name": "alto", "label": "Alto", "type": "number", "unit": "m", "default": "alto_default", "required": true, "min": 0.1, "max": 10 },
-        { "name": "caras", "label": "Caras con placa", "type": "select", "unit": "u", "default": 2, "required": true, "options": [ { "value": 1, "label": "1 cara" }, { "value": 2, "label": "2 caras" } ] },
-        { "name": "aislacion", "label": "Con lana de vidrio", "type": "boolean", "default": false },
-        { "name": "area", "label": "Superficie", "type": "number", "unit": "m2", "derived": "largo * alto" }
+        {
+          "name": "largo",
+          "label": "Largo",
+          "type": "number",
+          "unit": "m",
+          "default": null,
+          "required": true,
+          "min": 0.1,
+          "max": 500
+        },
+        {
+          "name": "alto",
+          "label": "Alto",
+          "type": "number",
+          "unit": "m",
+          "default": "alto_default",
+          "required": true,
+          "min": 0.1,
+          "max": 10
+        },
+        {
+          "name": "caras",
+          "label": "Caras con placa",
+          "type": "select",
+          "unit": "u",
+          "default": 2,
+          "required": true,
+          "options": [
+            {
+              "value": 1,
+              "label": "1 cara"
+            },
+            {
+              "value": 2,
+              "label": "2 caras"
+            }
+          ]
+        },
+        {
+          "name": "aislacion",
+          "label": "Con lana de vidrio",
+          "type": "boolean",
+          "default": false,
+          "keywords": [
+            "lana de vidrio",
+            "aislacion",
+            "aislante",
+            "lana mineral"
+          ]
+        },
+        {
+          "name": "area",
+          "label": "Superficie",
+          "type": "number",
+          "unit": "m2",
+          "derived": "largo * alto"
+        }
       ],
-      "keywords": ["tabique", "durlock", "pared de durlock", "construccion en seco", "placa de yeso"],
+      "keywords": [
+        "tabique",
+        "pared de durlock",
+        "pared de placa",
+        "+durlock|tabique|yeso|seco"
+      ],
       "rules": [
-        { "kind": "material", "material": "durlock.placa_std_125", "formula": "area * caras / 2.88", "waste_pct": 10, "explanation_template": "{area} m² × {caras} caras ÷ 2,88 m²/placa" },
-        { "kind": "material", "material": "durlock.montante_70", "formula": "ceil(largo / 0.40) + 1", "waste_pct": 0, "explanation_template": "{largo} m ÷ 0,40 m de separación + 1" },
-        { "kind": "material", "material": "durlock.solera_70", "formula": "ceil(largo * 2 / 2.60)", "waste_pct": 0, "explanation_template": "{largo} m × 2 (piso y techo) ÷ 2,60 m" },
-        { "kind": "material", "material": "durlock.tornillo_t1", "formula": "(ceil(largo / 0.40) + 1) * 4", "waste_pct": 0, "explanation_template": "(montantes) × 4 tornillos" },
-        { "kind": "material", "material": "durlock.tornillo_t2", "formula": "area * caras * 25", "waste_pct": 0, "explanation_template": "{area} m² × {caras} caras × 25 tornillos/m²" },
-        { "kind": "material", "material": "durlock.masilla", "formula": "area * caras * 0.9", "waste_pct": 0, "explanation_template": "{area} m² × {caras} caras × 0,9 kg/m²" },
-        { "kind": "material", "material": "durlock.cinta_micro", "formula": "area * caras * 1.6", "waste_pct": 0, "explanation_template": "{area} m² × {caras} caras × 1,6 m/m²" },
-        { "kind": "material", "material": "durlock.lana_vidrio_50", "formula": "area / 18", "waste_pct": 0, "condition": "aislacion == true", "explanation_template": "{area} m² ÷ 18 m²/rollo" },
-        { "kind": "labor", "labor_task": "durlock.mo_tabique", "formula": "area", "waste_pct": 0, "explanation_template": "{area} m² de tabique" },
-        { "kind": "labor", "labor_task": "durlock.mo_masillado", "formula": "area * caras", "waste_pct": 0, "explanation_template": "{area} m² × {caras} caras" }
+        {
+          "kind": "material",
+          "material": "durlock.placa_std_125",
+          "formula": "area * caras / 2.88",
+          "waste_pct": 10,
+          "explanation_template": "{area} m² × {caras} caras ÷ 2,88 m²/placa"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.montante_70",
+          "formula": "ceil(largo / 0.40) + 1",
+          "waste_pct": 0,
+          "explanation_template": "{largo} m ÷ 0,40 m de separación + 1"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.solera_70",
+          "formula": "ceil(largo * 2 / 2.60)",
+          "waste_pct": 0,
+          "explanation_template": "{largo} m × 2 (piso y techo) ÷ 2,60 m"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.tornillo_t1",
+          "formula": "(ceil(largo / 0.40) + 1) * 4",
+          "waste_pct": 0,
+          "explanation_template": "(montantes) × 4 tornillos"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.tornillo_t2",
+          "formula": "area * caras * 25",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × {caras} caras × 25 tornillos/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.masilla",
+          "formula": "area * caras * 0.9",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × {caras} caras × 0,9 kg/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.cinta_micro",
+          "formula": "area * caras * 1.6",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × {caras} caras × 1,6 m/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.lana_vidrio_50",
+          "formula": "area / 18",
+          "waste_pct": 0,
+          "condition": "aislacion == true",
+          "explanation_template": "{area} m² ÷ 18 m²/rollo"
+        },
+        {
+          "kind": "labor",
+          "labor_task": "durlock.mo_tabique",
+          "formula": "area",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² de tabique"
+        },
+        {
+          "kind": "labor",
+          "labor_task": "durlock.mo_masillado",
+          "formula": "area * caras",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × {caras} caras"
+        }
       ]
     },
     {
@@ -58,20 +260,97 @@
       "measure_unit": "m2",
       "quantity_formula": "area",
       "parameters": [
-        { "name": "largo", "label": "Largo", "type": "number", "unit": "m", "default": null, "required": true, "min": 0.1, "max": 200 },
-        { "name": "ancho", "label": "Ancho", "type": "number", "unit": "m", "default": null, "required": true, "min": 0.1, "max": 200 },
-        { "name": "area", "label": "Superficie", "type": "number", "unit": "m2", "derived": "largo * ancho" }
+        {
+          "name": "largo",
+          "label": "Largo",
+          "type": "number",
+          "unit": "m",
+          "default": null,
+          "required": true,
+          "min": 0.1,
+          "max": 200
+        },
+        {
+          "name": "ancho",
+          "label": "Ancho",
+          "type": "number",
+          "unit": "m",
+          "default": null,
+          "required": true,
+          "min": 0.1,
+          "max": 200
+        },
+        {
+          "name": "area",
+          "label": "Superficie",
+          "type": "number",
+          "unit": "m2",
+          "derived": "largo * ancho"
+        }
       ],
-      "keywords": ["cielorraso de durlock", "cielorraso durlock", "cielorraso suspendido", "techo de durlock", "cielo raso de durlock"],
+      "keywords": [
+        "cielorraso",
+        "cielo raso",
+        "techo",
+        "+durlock|placa de yeso|construccion en seco|suspendido"
+      ],
       "rules": [
-        { "kind": "material", "material": "durlock.placa_std_125", "formula": "area / 2.88", "waste_pct": 10, "explanation_template": "{area} m² ÷ 2,88 m²/placa" },
-        { "kind": "material", "material": "durlock.perfil_omega", "formula": "ceil(area * 1.2)", "waste_pct": 0, "explanation_template": "{area} m² × 1,2 perfiles/m²" },
-        { "kind": "material", "material": "durlock.tornillo_t1", "formula": "area * 10", "waste_pct": 0, "explanation_template": "{area} m² × 10 tornillos/m²" },
-        { "kind": "material", "material": "durlock.tornillo_t2", "formula": "area * 25", "waste_pct": 0, "explanation_template": "{area} m² × 25 tornillos/m²" },
-        { "kind": "material", "material": "durlock.masilla", "formula": "area * 0.9", "waste_pct": 0, "explanation_template": "{area} m² × 0,9 kg/m²" },
-        { "kind": "material", "material": "durlock.cinta_micro", "formula": "area * 1.6", "waste_pct": 0, "explanation_template": "{area} m² × 1,6 m/m²" },
-        { "kind": "labor", "labor_task": "durlock.mo_cielorraso", "formula": "area", "waste_pct": 0, "explanation_template": "{area} m² de cielorraso" },
-        { "kind": "labor", "labor_task": "durlock.mo_masillado", "formula": "area", "waste_pct": 0, "explanation_template": "{area} m² de masillado" }
+        {
+          "kind": "material",
+          "material": "durlock.placa_std_125",
+          "formula": "area / 2.88",
+          "waste_pct": 10,
+          "explanation_template": "{area} m² ÷ 2,88 m²/placa"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.perfil_omega",
+          "formula": "ceil(area * 1.2)",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × 1,2 perfiles/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.tornillo_t1",
+          "formula": "area * 10",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × 10 tornillos/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.tornillo_t2",
+          "formula": "area * 25",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × 25 tornillos/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.masilla",
+          "formula": "area * 0.9",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × 0,9 kg/m²"
+        },
+        {
+          "kind": "material",
+          "material": "durlock.cinta_micro",
+          "formula": "area * 1.6",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² × 1,6 m/m²"
+        },
+        {
+          "kind": "labor",
+          "labor_task": "durlock.mo_cielorraso",
+          "formula": "area",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² de cielorraso"
+        },
+        {
+          "kind": "labor",
+          "labor_task": "durlock.mo_masillado",
+          "formula": "area",
+          "waste_pct": 0,
+          "explanation_template": "{area} m² de masillado"
+        }
       ]
     }
   ]

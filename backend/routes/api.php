@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\PriceController;
 use App\Http\Controllers\Api\PriceImportController;
 use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\QuoteInterpretationController;
 use App\Http\Controllers\Api\QuoteItemController;
 use App\Http\Controllers\Api\QuoteLineController;
 use App\Http\Controllers\Api\UserController;
@@ -44,6 +45,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/formulas/validate', [FormulaController::class, 'validateFormula']);
 
         // Presupuestos
+        Route::post('/quotes/interpret', [QuoteInterpretationController::class, 'interpret'])->middleware('throttle:30,1');
+        Route::get('/quotes/{quote}/source-pdf', [QuoteInterpretationController::class, 'sourcePdf']);
+        Route::patch('/quote-assumptions/{quoteAssumption}', [QuoteInterpretationController::class, 'updateAssumption']);
+        Route::patch('/quote-unrecognized/{quoteUnrecognized}', [QuoteInterpretationController::class, 'updateUnrecognized']);
+        Route::patch('/quote-questions/{quoteQuestion}', [QuoteInterpretationController::class, 'updateQuestion']);
         Route::get('/quotes', [QuoteController::class, 'index']);
         Route::post('/quotes', [QuoteController::class, 'store']);
         Route::get('/quotes/{quote}', [QuoteController::class, 'show']);

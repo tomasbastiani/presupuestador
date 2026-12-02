@@ -32,6 +32,11 @@ class WorkItemRequest extends FormRequest
             'parameters.*.max' => ['nullable', 'numeric'],
             'parameters.*.options' => ['nullable', 'array'],
             'parameters.*.derived' => ['nullable', 'string', 'max:500'],
+            // Pistas para el intérprete sin IA (opcionales)
+            'parameters.*.keywords' => ['nullable', 'array'],
+            'parameters.*.keywords.*' => ['string', 'max:60'],
+            'parameters.*.covered_area_factor' => ['nullable'],
+            'parameters.*.silent_default' => ['nullable', 'boolean'],
             'keywords' => ['nullable', 'array'],
             'keywords.*' => ['string', 'max:60'],
             'is_active' => ['boolean'],
