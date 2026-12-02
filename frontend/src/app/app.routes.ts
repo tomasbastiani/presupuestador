@@ -10,7 +10,10 @@ export const routes: Routes = [
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'customers' },
+      { path: '', pathMatch: 'full', redirectTo: 'quotes' },
+      { path: 'quotes', loadComponent: () => import('./pages/quotes/quotes-list.component').then((m) => m.QuotesListComponent) },
+      { path: 'quotes/new', loadComponent: () => import('./pages/quotes/new-quote.component').then((m) => m.NewQuoteComponent) },
+      { path: 'quotes/:id',loadComponent: () => import('./pages/quotes/quote-editor.component').then((m) => m.QuoteEditorComponent) },
       { path: 'customers', loadComponent: () => import('./pages/customers/customers-list.component').then((m) => m.CustomersListComponent) },
       { path: 'customers/:id', loadComponent: () => import('./pages/customers/customer-detail.component').then((m) => m.CustomerDetailComponent) },
       { path: 'catalog', loadComponent: () => import('./pages/catalog/catalog.component').then((m) => m.CatalogComponent) },

@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\PriceController;
 use App\Http\Controllers\Api\PriceImportController;
+use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\QuoteItemController;
+use App\Http\Controllers\Api\QuoteLineController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +42,20 @@ Route::prefix('v1')->group(function () {
         Route::get('/work-items/{work_item}/rules', [RuleController::class, 'index']);
         Route::post('/work-items/{work_item}/test', [WorkItemController::class, 'test']);
         Route::post('/formulas/validate', [FormulaController::class, 'validateFormula']);
+
+        // Presupuestos
+        Route::get('/quotes', [QuoteController::class, 'index']);
+        Route::post('/quotes', [QuoteController::class, 'store']);
+        Route::get('/quotes/{quote}', [QuoteController::class, 'show']);
+        Route::put('/quotes/{quote}', [QuoteController::class, 'update']);
+        Route::delete('/quotes/{quote}', [QuoteController::class, 'destroy']);
+        Route::post('/quotes/{quote}/recalculate', [QuoteController::class, 'recalculate']);
+        Route::post('/quotes/{quote}/items', [QuoteItemController::class, 'store']);
+        Route::put('/quotes/{quote}/items/{item}', [QuoteItemController::class, 'update']);
+        Route::delete('/quotes/{quote}/items/{item}', [QuoteItemController::class, 'destroy']);
+        Route::post('/quotes/{quote}/items/{item}/lines', [QuoteItemController::class, 'storeLine']);
+        Route::patch('/quote-lines/{quoteLine}', [QuoteLineController::class, 'update']);
+        Route::delete('/quote-lines/{quoteLine}', [QuoteLineController::class, 'destroy']);
 
         Route::middleware('role:owner')->group(function () {
             Route::get('/company', [CompanyController::class, 'show']);

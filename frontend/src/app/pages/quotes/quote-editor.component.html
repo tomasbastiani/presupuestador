@@ -1,0 +1,260 @@
+<div class="page">
+  @if (quote(); as q) {
+    <div class="page-header">
+      <button mat-icon-button routerLink="/quotes" aria-label="Volver"><mat-icon>arrow_back</mat-icon></button>
+      <h1>{{ q.number }} <span class="muted">v{{ q.version }}</span> <span class="chip status-{{ q.status }}">{{ q.status | statusLabel }}</span></h1>
+      <div class="actions">
+        @if (editable()) {
+          <button mat-stroked-button (click)="recalculate()" [disabled]="busy()"><mat-icon>refresh</mat-icon> Recalcular</button>
+        }
+        <button mat-stroked-button (click)="downloadPdf()" [disabled]="busy() || !q.items.length"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+        @if (editable()) {
+          <button mat-flat-button color="primary" (click)="send()" [disabled]="busy() || !q.can_send"
+                  [matTooltip]="q.can_send ? 'Genera el PDF y lo envía por email' : 'Hay líneas sin precio o el presupuesto está vacío'"><mat-icon>send</mat-icon> Enviar</button>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="more" aria-label="Más acciones"><mat-icon>more_vert</mat-icon></button>
+        <mat-menu #more="matMenu">
+          @if (editable()) { <button mat-menu-item (click)="updateToTodayPrices()"><mat-icon>update</mat-icon>Actualizar a precios de hoy</button> }
+          @if (q.status === 'sent' || q.status === 'expired') {
+            <button mat-menu-item (click)="setStatus('accepted')"><mat-icon>thumb_up</mat-icon>Marcar aceptado</button>
+            <button mat-menu-item (click)="setStatus('rejected')"><mat-icon>thumb_down</mat-icon>Marcar rechazado</button>
+          }
+          <button mat-menu-item (click)="newVersion()"><mat-icon>call_split</mat-icon>Nueva versión</button>
+          <button mat-menu-item (click)="duplicate()"><mat-icon>content_copy</mat-icon>Duplicar como presupuesto nuevo</button>
+          @if (q.has_source_pdf) { <button mat-menu-item (click)="viewSourcePdf()"><mat-icon>attach_file</mat-icon>Ver PDF del pedido</button> }
+          @if (editable()) { <button mat-menu-item (click)="deleteQuote()"><mat-icon>delete</mat-icon>Eliminar borrador</button> }
+        </mat-menu>
+      </div>
+    </div>
+    @if (busy()) { <mat-progress-bar mode="indeterminate" class="mb" /> }
+
+    @if (!editable()) {
+      <div class="banner-example"><mat-icon>lock</mat-icon>Este presupuesto está {{ (q.status | statusLabel).toLowerCase() }} y no se puede editar. Creá una nueva versión para modificarlo.</div>
+    }
+    @if (missingPrices().length) {
+      <div class="banner-warn"><mat-icon>error</mat-icon><div><strong>No se puede enviar:</strong> hay {{ missingPrices().length }} línea(s) sin precio cargado. Cargá el precio o editá la línea a mano.</div></div>
+    }
+    @if (staleAlerts().length) {
+      <div class="banner-example"><mat-icon>schedule</mat-icon><div>{{ staleAlerts().length }} precio(s) desactualizado(s). Revisalos antes de enviar (no bloquea el envío).</div></div>
+    }
+
+    <div class="layout">
+      <div class="main">
+        <!-- Encabezado -->
+        <mat-card>
+          <mat-card-content>
+            <div class="hgrid">
+              <mat-form-field class="span2"><mat-label>Título</mat-label><input matInput [(ngModel)]="header.title" [disabled]="!editable()" (blur)="saveHeader()" /></mat-form-field>
+              <mat-form-field class="span2"><mat-label>Cliente</mat-label>
+                <mat-select [(ngModel)]="header.customer_id" [disabled]="!editable()" (selectionChange)="saveHeader()">
+                  <mat-option [value]="null">Sin cliente</mat-option>
+                  @for (c of customers(); track c.id) { <mat-option [value]="c.id">{{ c.name }}</mat-option> }
+                </mat-select>
+                @if (editable()) { <button mat-icon-button matSuffix (click)="newCustomer(); $event.stopPropagation()" matTooltip="Alta rápida de cliente"><mat-icon>person_add</mat-icon></button> }
+              </mat-form-field>
+              <mat-form-field><mat-label>Fecha de precios</mat-label><input matInput type="date" [(ngModel)]="header.price_date" [disabled]="!editable()" (change)="saveHeader()" /></mat-form-field>
+              <mat-form-field><mat-label>Válido hasta</mat-label><input matInput type="date" [(ngModel)]="header.valid_until" [disabled]="!editable()" (change)="saveHeader()" /></mat-form-field>
+              <mat-form-field><mat-label>Margen</mat-label><input matInput inputmode="decimal" [(ngModel)]="header.margin" [disabled]="!editable()" (blur)="saveHeader()" /><span matTextSuffix>%</span></mat-form-field>
+              <mat-form-field><mat-label>IVA</mat-label><input matInput inputmode="decimal" [(ngModel)]="header.iva" [disabled]="!editable()" (blur)="saveHeader()" /><span matTextSuffix>%</span></mat-form-field>
+            </div>
+            @if (q.versions && q.versions.length > 1) {
+              <div class="row small"><span class="muted">Versiones:</span>
+                @for (v of q.versions; track v.id) {
+                  <button mat-button [disabled]="v.id === q.id" (click)="goToVersion(v.id)">v{{ v.version }} · {{ v.status | statusLabel }}</button>
+                }
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Supuestos -->
+        @if (q.assumptions.length || q.unrecognized.length || q.questions.length) {
+          <mat-card class="assumptions">
+            <mat-card-header>
+              <mat-icon mat-card-avatar class="amber">fact_check</mat-icon>
+              <mat-card-title>Supuestos de este presupuesto</mat-card-title>
+              <mat-card-subtitle>{{ pendingAssumptions() ? pendingAssumptions() + ' sin confirmar — revisalos antes de enviar' : 'Todos revisados' }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              @for (a of q.assumptions; track a.id) {
+                <div class="assumption" [class.suggested]="a.status === 'suggested'" [class.corrected]="a.status === 'corrected'">
+                  <mat-icon class="a-icon">{{ a.status === 'suggested' ? 'help_outline' : a.status === 'corrected' ? 'edit' : 'check_circle' }}</mat-icon>
+                  <div class="grow">
+                    <div>{{ a.text }}</div>
+                    <div class="muted small">{{ a.source === 'ai' ? 'Sugerido por la IA' : a.source === 'rule' ? 'Regla estándar' : 'Cargado por el usuario' }}
+                      @if (a.confidence) { · confianza {{ +a.confidence * 100 | num:0 }} % }
+                      · {{ a.status === 'suggested' ? 'sin confirmar' : a.status === 'confirmed' ? 'confirmado' : 'corregido' }}</div>
+                  </div>
+                  @if (editable()) {
+                    @if (a.status === 'suggested') { <button mat-button color="primary" (click)="confirmAssumption(a)">Confirmar</button> }
+                    <button mat-button (click)="correctAssumption(a)">Corregir valor</button>
+                  }
+                  <button mat-icon-button (click)="toggleAssumptionPdf(a)" [disabled]="!editable()" [matTooltip]="a.show_in_pdf ? 'Se muestra en el PDF' : 'No se muestra en el PDF'">
+                    <mat-icon>{{ a.show_in_pdf ? 'visibility' : 'visibility_off' }}</mat-icon></button>
+                </div>
+              }
+              @if (openUnrecognized().length) {
+                <h4>No reconocido en el pedido</h4>
+                @for (u of openUnrecognized(); track u.id) {
+                  <div class="assumption suggested">
+                    <mat-icon class="a-icon">report</mat-icon>
+                    <div class="grow"><div>"{{ u.text }}"</div><div class="muted small">{{ u.reason }}</div></div>
+                    @if (editable()) {
+                      <button mat-button (click)="addItem()">Agregar partida</button>
+                      <button mat-button (click)="resolveUnrecognized(u.id)">Marcar resuelto</button>
+                    }
+                  </div>
+                }
+              }
+              @if (openQuestions().length) {
+                <h4>Preguntas para el cliente</h4>
+                @for (qq of openQuestions(); track qq.id) {
+                  <div class="assumption"><mat-icon class="a-icon">contact_support</mat-icon><div class="grow">{{ qq.text }}</div>
+                    @if (editable()) { <button mat-button (click)="resolveQuestion(qq.id)">Marcar resuelta</button> }</div>
+                }
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+
+        <!-- Partidas -->
+        <div class="row mb">
+          <h2 class="grow section-title">Partidas</h2>
+          @if (editable()) { <button mat-flat-button color="primary" (click)="addItem()"><mat-icon>add</mat-icon> Agregar partida</button> }
+        </div>
+        @if (!q.items.length) {
+          <mat-card><div class="empty-state"><mat-icon>construction</mat-icon><p>Todavía no hay partidas. Agregá una del catálogo o una manual.</p></div></mat-card>
+        }
+        <mat-accordion multi>
+          @for (item of q.items; track item.id) {
+            <mat-expansion-panel [expanded]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title>{{ item.description }}</mat-panel-title>
+                <mat-panel-description><span class="grow">{{ item.quantity | num:2 }} {{ item.unit }}</span><strong>{{ item.subtotal | ars }}</strong></mat-panel-description>
+              </mat-expansion-panel-header>
+
+              @if (item.work_item) {
+                <app-param-inputs [defs]="item.work_item.parameters" [values]="$any(item.parameters)" [computedValues]="$any(item.parameters)"
+                                  [disabled]="!editable() || busy()" (changed)="updateParams(item, $event)" />
+              }
+
+              <div class="table-wrap">
+                <table class="lines">
+                  <thead><tr><th>Descripción</th><th class="num">Cantidad</th><th class="num">Presentación</th><th class="num">Precio unit.</th><th class="num">Subtotal</th><th></th></tr></thead>
+                  <tbody>
+                    @for (l of item.lines; track l.id) {
+                      <tr [class.override]="l.is_override" [class.missing]="l.price_missing && !l.is_override">
+                        <td>
+                          <mat-icon class="kind" [matTooltip]="l.kind === 'material' ? 'Material' : l.kind === 'labor' ? 'Mano de obra' : 'Otro'">{{ l.kind === 'material' ? 'inventory_2' : l.kind === 'labor' ? 'engineering' : 'local_shipping' }}</mat-icon>
+                          {{ l.description }}
+                          @if (l.explanation) { <mat-icon class="info" [matTooltip]="l.explanation" matTooltipClass="wide-tooltip">info_outline</mat-icon> }
+                          @if (lineAlert(l)) { <span class="alert-chip" [class.red]="l.price_missing">{{ lineAlert(l) }}</span> }
+                          @if (l.is_override) { <span class="alert-chip blue" [matTooltip]="l.override_reason ?? ''">editada manualmente</span> }
+                        </td>
+                        <td class="num">{{ l.quantity | num:2 }} {{ l.unit }}@if (l.hours) { <div class="muted small">{{ l.hours | num:2 }} h</div> }</td>
+                        <td class="num">@if (l.packs) { {{ l.packs | num:0 }} × {{ l.pack_label || 'u' }} }</td>
+                        <td class="num">{{ l.unit_price | ars }}</td>
+                        <td class="num"><strong>{{ l.subtotal | ars }}</strong></td>
+                        <td class="num nowrap">
+                          @if (editable()) {
+                            <button mat-icon-button (click)="editLine(l)" matTooltip="Editar a mano"><mat-icon>edit</mat-icon></button>
+                            @if (l.is_override || l.kind === 'other') {
+                              <button mat-icon-button (click)="revertLine(l)" [matTooltip]="l.kind === 'other' ? 'Eliminar' : 'Volver al valor calculado'"><mat-icon>{{ l.kind === 'other' ? 'delete' : 'undo' }}</mat-icon></button>
+                            }
+                          }
+                        </td>
+                      </tr>
+                    }
+                    @if (!item.lines.length) { <tr><td colspan="6" class="muted">Sin líneas.</td></tr> }
+                  </tbody>
+                </table>
+              </div>
+              @if (editable()) {
+                <div class="row mt">
+                  <button mat-button (click)="addOtherLine(item)"><mat-icon>add</mat-icon> Línea manual (flete, volquete…)</button>
+                  <span class="grow"></span>
+                  <button mat-button color="warn" (click)="deleteItem(item)"><mat-icon>delete</mat-icon> Quitar partida</button>
+                </div>
+              }
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+
+        <!-- Notas técnicas y PDF -->
+        <mat-card class="mt">
+          <mat-card-header><mat-card-title>Notas técnicas y PDF</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <mat-form-field class="full"><mat-label>Notas técnicas (se incluyen en el PDF)</mat-label>
+              <textarea matInput rows="3" [(ngModel)]="header.technical_notes" [disabled]="!editable()" (blur)="saveHeader()"></textarea></mat-form-field>
+            <div class="row"><span>Nivel de detalle del PDF:</span>
+              <mat-button-toggle-group [(ngModel)]="header.pdf_detail_level" [disabled]="!editable()" (change)="saveHeader()">
+                <mat-button-toggle value="summary">Resumido</mat-button-toggle>
+                <mat-button-toggle value="detailed">Detallado</mat-button-toggle>
+              </mat-button-toggle-group>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        @if (q.source_text) {
+          <mat-card>
+            <mat-card-header><mat-card-title>Pedido original</mat-card-title>
+              @if (q.ai_driver) { <mat-card-subtitle>Interpretado con: {{ q.ai_driver === 'fake' ? 'intérprete sin IA (reglas)' : 'IA (' + q.ai_driver + ')' }}
+                @if (q.ai_tokens_in) { · {{ q.ai_tokens_in }} + {{ q.ai_tokens_out }} tokens } @if (q.ai_cost_usd) { · US$ {{ q.ai_cost_usd | num:4 }} }</mat-card-subtitle> }
+            </mat-card-header>
+            <mat-card-content><p class="source">{{ q.source_text }}</p></mat-card-content>
+          </mat-card>
+        }
+
+        <!-- Historial y notas internas -->
+        <mat-card>
+          <mat-card-header><mat-card-title>Historial y notas internas</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @for (h of q.status_history ?? []; track h.id) {
+              <div class="small">{{ h.created_at | fdate }} — {{ statusEventLabel(h.from_status) }} → <strong>{{ statusEventLabel(h.to_status) }}</strong> @if (h.user) { <span class="muted">({{ h.user.name }})</span> }</div>
+            }
+            <div class="row mt">
+              <mat-form-field class="grow"><mat-label>Nueva nota interna</mat-label><input matInput [(ngModel)]="noteText" (keyup.enter)="addNote()" /></mat-form-field>
+              <button mat-stroked-button (click)="addNote()" [disabled]="!noteText.trim()">Agregar</button>
+            </div>
+            @for (n of q.notes ?? []; track n.id) {
+              <div class="note"><div>{{ n.body }}</div><div class="muted small">{{ n.user?.name }} · {{ n.created_at | fdate }}</div></div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Totales y cronograma -->
+      <aside class="side">
+        <mat-card class="totals">
+          <mat-card-header><mat-card-title>Totales</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <div class="t-row"><span>Materiales</span><span>{{ q.subtotal_materials | ars }}</span></div>
+            <div class="t-row"><span>Mano de obra</span><span>{{ q.subtotal_labor | ars }}</span></div>
+            <div class="t-row"><span>Otros</span><span>{{ q.subtotal_other | ars }}</span></div>
+            <div class="t-row sep"><span>Costo</span><span>{{ q.cost_total | ars }}</span></div>
+            <div class="t-row"><span>Margen ({{ q.margin_pct | num }} %)</span><span>{{ q.margin_amount | ars }}</span></div>
+            <div class="t-row sep"><span>Neto</span><span>{{ q.net_total | ars }}</span></div>
+            <div class="t-row"><span>IVA ({{ q.iva_pct | num }} %)</span><span>{{ q.iva_amount | ars }}</span></div>
+            <div class="t-row total"><span>Total</span><span>{{ q.total | ars }}</span></div>
+            <div class="muted small mt">Precios al {{ q.price_date | fdate }} · válido hasta {{ q.valid_until | fdate }}</div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-header><mat-card-title>Cronograma estimado</mat-card-title><mat-card-subtitle>{{ q.estimated_days }} día(s) · {{ q.labor_hours_total | num:1 }} h de mano de obra</mat-card-subtitle></mat-card-header>
+          <mat-card-content>
+            @for (s of q.schedule; track s.trade_code) {
+              <div class="sched">
+                <div class="row small"><strong class="grow">{{ s.trade_name }}</strong><span>{{ s.start_day === s.end_day ? 'día ' + s.start_day : 'días ' + s.start_day + '–' + s.end_day }}</span></div>
+                <div class="bar-bg"><div class="bar" [style.margin-left.%]="(s.start_day - 1) / q.estimated_days * 100" [style.width.%]="s.days / q.estimated_days * 100"></div></div>
+                <div class="muted small">{{ s.hours | num:1 }} h · cuadrilla de {{ s.crew_size }}</div>
+              </div>
+            }
+            @if (!q.schedule.length) { <p class="muted small">Sin mano de obra cargada.</p> }
+          </mat-card-content>
+        </mat-card>
+      </aside>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
