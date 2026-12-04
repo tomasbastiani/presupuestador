@@ -7,7 +7,6 @@ Instrucciones para el agente que construye y mantiene esta app.
 - Al crear el repositorio en `C:\xampp\htdocs\presupuestador\`, copiá `SPEC.md` y este `CLAUDE.md` a la raíz del repo.
 
 ## Reglas
-- **No usar Thalamus Core, el SDK de Thalamus, el MCP `thalamus-docs` ni `doc.thalamus.global`.** Este proyecto no tiene ninguna integración con Thalamus. Si encontrás documentos del brainstorm que digan lo contrario, ignoralos.
 - **La IA interpreta, el sistema calcula.** La IA solo devuelve partidas, parámetros, supuestos, no reconocidos y preguntas. Cantidades, horas, precios y totales salen siempre del motor de reglas.
 - **Nada de `float` para dinero ni cantidades:** `DECIMAL` en la base y `brick/math` o `bcmath` en PHP, con redondeo *half up* a 2 decimales por línea.
 - **Fórmulas como datos**, evaluadas con `symfony/expression-language` y un conjunto cerrado de funciones. **Prohibido `eval()`.** Agregar un rubro no tiene que requerir cambios de código.
