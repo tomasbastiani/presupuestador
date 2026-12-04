@@ -7,18 +7,17 @@
 
 ## 0. Reglas que no se negocian
 
-1. **No se usa Thalamus Core, el SDK de Thalamus ni ningún servicio de Thalamus.** No hay integraciones con ellos, ni MCP `thalamus-docs`, ni `doc.thalamus.global`. Si algún documento del brainstorm (`contexto-brainstorm-thalamus.md`, `arquitectura-final-*.md`, `profundizacion-*.md`) dice lo contrario, **no aplica**: no lo uses como guía. Todo se desarrolla nativamente con el stack de este documento.
-2. **La IA interpreta, el sistema calcula.** La IA solo convierte el pedido del cliente en partidas (tipo de trabajo + medidas y parámetros) y en una lista de supuestos. **Nunca** calcula cantidades de materiales, horas, precios, márgenes ni totales: todo eso lo hace el motor de reglas determinista.
-3. **Todo número del presupuesto tiene que ser explicable.** Cada línea guarda la regla que la generó y una explicación legible ("65 m² × 2 manos ÷ 10 m²/L = 13 L → 1 lata de 20 L").
-4. **Dinero con precisión decimal.** Nada de `float` para montos ni cantidades: usar `DECIMAL` en la base y aritmética decimal en PHP (`brick/math` o `bcmath`), con redondeo *half up* a 2 decimales en cada línea.
-5. **Las fórmulas son datos, no código.** Rubros, materiales, tareas, partidas y reglas de consumo se cargan en la base y se editan desde la app. **Agregar un rubro nuevo no tiene que requerir programar** (la etapa 9 lo comprueba).
-6. **Las fórmulas se evalúan de forma segura** con `symfony/expression-language` o equivalente. **Prohibido `eval()`** y cualquier ejecución de código arbitrario.
-7. **Los precios y fórmulas del seed son DE EJEMPLO.** Tienen que verse marcados así en la app ("Precios de ejemplo — actualizar antes de usar"), y el README tiene que avisar que un profesional del rubro debe revisar las fórmulas.
-8. **La app funciona completa sin IA.** Sin API key, se usa un driver `fake` basado en reglas simples, y además se puede armar cualquier presupuesto a mano.
-9. **Los tests no acceden a internet** (driver de IA simulado y `Http::fake()`).
-10. **Trabajá en el entorno local** (XAMPP en Windows) y en la carpeta de la sección 2. No toques nada fuera de ella, salvo crear la base nueva.
-11. **Construí la app completa siguiendo las etapas de la sección 12** sin pedir confirmación entre etapas, con un commit de git por etapa. Pará y preguntá solo si estás bloqueado.
-12. No hardcodees márgenes, IVA, rendimientos, desperdicios, vigencias, umbrales ni el modelo de IA: van en configuración, `.env` o la base.
+1. **La IA interpreta, el sistema calcula.** La IA solo convierte el pedido del cliente en partidas (tipo de trabajo + medidas y parámetros) y en una lista de supuestos. **Nunca** calcula cantidades de materiales, horas, precios, márgenes ni totales: todo eso lo hace el motor de reglas determinista.
+2. **Todo número del presupuesto tiene que ser explicable.** Cada línea guarda la regla que la generó y una explicación legible ("65 m² × 2 manos ÷ 10 m²/L = 13 L → 1 lata de 20 L").
+3. **Dinero con precisión decimal.** Nada de `float` para montos ni cantidades: usar `DECIMAL` en la base y aritmética decimal en PHP (`brick/math` o `bcmath`), con redondeo *half up* a 2 decimales en cada línea.
+4. **Las fórmulas son datos, no código.** Rubros, materiales, tareas, partidas y reglas de consumo se cargan en la base y se editan desde la app. **Agregar un rubro nuevo no tiene que requerir programar** (la etapa 9 lo comprueba).
+5. **Las fórmulas se evalúan de forma segura** con `symfony/expression-language` o equivalente. **Prohibido `eval()`** y cualquier ejecución de código arbitrario.
+6. **Los precios y fórmulas del seed son DE EJEMPLO.** Tienen que verse marcados así en la app ("Precios de ejemplo — actualizar antes de usar"), y el README tiene que avisar que un profesional del rubro debe revisar las fórmulas.
+7. **La app funciona completa sin IA.** Sin API key, se usa un driver `fake` basado en reglas simples, y además se puede armar cualquier presupuesto a mano.
+8. **Los tests no acceden a internet** (driver de IA simulado y `Http::fake()`).
+9. **Trabajá en el entorno local** (XAMPP en Windows) y en la carpeta de la sección 2. No toques nada fuera de ella, salvo crear la base nueva.
+10. **Construí la app completa siguiendo las etapas de la sección 12** sin pedir confirmación entre etapas, con un commit de git por etapa. Pará y preguntá solo si estás bloqueado.
+11. No hardcodees márgenes, IVA, rendimientos, desperdicios, vigencias, umbrales ni el modelo de IA: van en configuración, `.env` o la base.
 
 ## 1. Qué es la app
 
@@ -464,4 +463,3 @@ Datos de la empresa y marca (con vista previa del encabezado del PDF), margen, I
 - Gestión de obra posterior a la aceptación (avance, certificaciones, compras).
 - Integraciones con WhatsApp o CRMs externos.
 - Rubros adicionales más allá de pintura, Durlock y (opcional) pisos.
-- Cualquier cosa de Thalamus Core o su SDK.
